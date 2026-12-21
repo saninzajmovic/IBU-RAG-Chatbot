@@ -71,3 +71,27 @@ def test_format_response_lists_sources():
     pipeline = RAGPipeline(retriever=make_retriever(["clubs: ACM"]), generator=FakeGenerator("ACM."))
     text = format_response(pipeline.ask("clubs"))
     assert text.startswith("ACM.") and "https://ibu/0" in text and "<details>" in text
+
+
+def test_fill_missing_scores_only_rescores_failed_cells():
+    import math
+
+    import pandas as pd
+
+    from ibu_rag.evaluation import METRIC_COLUMNS, fill_missing_scores
+
+    df = pd.DataFrame([{m: 0.5 for m in METRIC_COLUMNS} for _ in range(3)])
+    df.loc[0, "context_precision"] = math.nan
+    df.loc[2, "faithfulness"] = math.nan
+    samples = [{"user_input": f"q{i}"} for i in range(3)]
+    calls = []
+
+    def rescore(batch, name):
+        calls.append(([s["user_input"] for s in batch], name))
+        return [1.0] * len(batch)
+
+    fill_missing_scores(df, samples, rescore, wait_seconds=0)
+
+    assert sorted(calls) == [(["q0"], "context_precision"), (["q2"], "faithfulness")]
+    assert not df[METRIC_COLUMNS].isna().any().any()
+    assert df.loc[0, "context_precision"] == 1.0 and df.loc[1, "faithfulness"] == 0.5

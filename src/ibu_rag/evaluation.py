@@ -42,6 +42,27 @@ def collect_samples(pipeline: RAGPipeline, questions: list[dict], pause_seconds:
     return samples
 
 
+def fill_missing_scores(df, samples: list[dict], rescore, rounds: int = 3, wait_seconds: float = 60.0):
+    """Re-score only the cells that came back empty (NaN).
+
+    On the Groq free tier a few judge calls can still hit the tokens-per-minute
+    limit and fail, which RAGAS records as NaN. Each round waits for the limit
+    to reset, then re-runs just the failed metric on just the failed questions.
+    ``rescore(samples, metric_name)`` must return one score per sample.
+    """
+    for attempt in range(1, rounds + 1):
+        missing = {name: df.index[df[name].isna()].tolist() for name in METRIC_COLUMNS}
+        missing = {name: rows for name, rows in missing.items() if rows}
+        if not missing:
+            break
+        logger.warning("Round %d: re-scoring %d failed metric(s) after a %.0fs pause",
+                       attempt, sum(map(len, missing.values())), wait_seconds)
+        time.sleep(wait_seconds)
+        for name, rows in missing.items():
+            df.loc[rows, name] = rescore([samples[i] for i in rows], name)
+    return df
+
+
 def score_samples(samples: list[dict], settings: Settings):
     """Score the samples with RAGAS and return a pandas DataFrame."""
     from langchain_huggingface import HuggingFaceEmbeddings
@@ -51,19 +72,26 @@ def score_samples(samples: list[dict], settings: Settings):
     from ragas.metrics import answer_relevancy, context_precision, context_recall, faithfulness
 
     # Groq exposes an OpenAI-compatible endpoint, which is what llm_factory expects.
-    client = AsyncOpenAI(api_key=settings.require_api_key(), base_url=settings.groq_base_url)
+    # The client itself backs off and retries on 429 rate-limit responses.
+    client = AsyncOpenAI(api_key=settings.require_api_key(), base_url=settings.groq_base_url, max_retries=10)
     judge = llm_factory(model=settings.judge_model, client=client, max_tokens=settings.judge_max_tokens)
     embeddings = HuggingFaceEmbeddings(model_name=settings.embedding_model)
+    metrics = {m.name: m for m in (faithfulness, answer_relevancy, context_precision, context_recall)}
 
-    result = evaluate(
-        dataset=EvaluationDataset.from_list(samples),
-        metrics=[faithfulness, answer_relevancy, context_precision, context_recall],
-        llm=judge,
-        embeddings=embeddings,
-        # Sequential, patient execution: the Groq free tier rate-limits aggressively.
-        run_config=RunConfig(max_workers=1, max_retries=10, timeout=180),
-    )
-    return result.to_pandas()
+    def run(batch: list[dict], metric_names: list[str]):
+        result = evaluate(
+            dataset=EvaluationDataset.from_list(batch),
+            metrics=[metrics[name] for name in metric_names],
+            llm=judge,
+            embeddings=embeddings,
+            # Sequential, patient execution: the Groq free tier rate-limits aggressively.
+            run_config=RunConfig(max_workers=1, max_retries=10, timeout=180),
+            show_progress=len(metric_names) > 1,
+        )
+        return result.to_pandas()
+
+    df = run(samples, METRIC_COLUMNS)
+    return fill_missing_scores(df, samples, lambda batch, name: run(batch, [name])[name].to_numpy())
 
 
 def run_evaluation(settings: Settings | None = None, pipeline: RAGPipeline | None = None) -> Path:
