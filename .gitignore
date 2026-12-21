@@ -1,0 +1,25 @@
+# Secrets
+.env
+
+# Generated artifacts (rebuild with `ibu-rag chunk` and `ibu-rag index`)
+chroma_db/
+data/processed/
+*.pkl
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Notebooks and tools
+.ipynb_checkpoints/
+.gradio/
+.DS_Store
+.idea/
+.vscode/

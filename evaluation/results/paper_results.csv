@@ -1,0 +1,14 @@
+question,faithfulness,answer_relevancy,context_precision,context_recall
+What will I do in the PhD program in the department of architecture?,0.7000,0.8505,1.0000,1.0000
+How many points does the phd program in department of architecture carry?,1.0000,0.7322,1.0000,1.0000
+What is the location of the university?,1.0000,0.9664,0.0000,0.0000
+What is the price of bachelor degree program for the faculty of engineering natural and medical sciences?,1.0000,0.7477,0.5000,1.0000
+What are the working hours of the student affairs office?,1.0000,0.8945,1.0000,1.0000
+What are the bank account details?,0.8000,0.6647,1.0000,1.0000
+Can I get counseling with a psychologist?,0.6000,0.4682,1.0000,1.0000
+Who is the internship coordinator for IT and what is his contact information?,1.0000,0.0000,0.0000,0.0000
+What are all the university clubs?,0.9375,0.7360,1.0000,1.0000
+What is demo day?,0.8571,0.7213,1.0000,0.5000
+What is erasmus?,1.0000,0.7120,1.0000,1.0000
+What are the master options for genetics and bioengineering?,1.0000,0.8210,0.5000,1.0000
+Who is the head of the IT department?,1.0000,1.0000,1.0000,1.0000

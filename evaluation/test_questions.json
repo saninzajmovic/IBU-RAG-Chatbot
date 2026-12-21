@@ -1,0 +1,54 @@
+[
+  {
+    "question": "What will I do in the PhD program in the department of architecture?",
+    "ground_truth": "Get familiar with the contemporary research methods.Expand your knowledge and visions..Learn the culture and the ethics of shearing of knowledge.Get a chance to work in healthy scientific environment collaborating with the domestic and internationally experienced professionals. Develop the essential skills of analytical and critical thinking together with the necessary comparative abilities."
+  },
+  {
+    "question": "How many points does the phd program in department of architecture carry?",
+    "ground_truth": "180 ECTS."
+  },
+  {
+    "question": "What is the location of the university?",
+    "ground_truth": "Francuske Revolucije bb, Ilidza, Sarajevo, 71 120."
+  },
+  {
+    "question": "What is the price of bachelor degree program for the faculty of engineering natural and medical sciences?",
+    "ground_truth": "Domestic Students - 7,000.00 KM (1 year)\nInternational students - 10.000.00 KM (1 year)\nDentistry (Domestic students) - 12.000.00 KM (1 year)\nDentistry (International students) - 10.000.00 EUR (1 year)"
+  },
+  {
+    "question": "What are the working hours of the student affairs office?",
+    "ground_truth": "8:00AM to 4:00PM."
+  },
+  {
+    "question": "What are the bank account details?",
+    "ground_truth": "Local payment:\nINTESA SANPAOLO BANK - 154 160 200 583 1026,\nSPARKASSE BANK - 199 497 008 524 0513,\nUNICREDIT BANK – 338 730 225 637 0542,\nInternational Payment (EURO ACCOUNT),\nACCOUNT/IBAN: BA391994970085240513,\nBANK: SPARKASSE BANK D.D.,\nBIC/SWIFT: ABSBBA22,\nCharge Type: ALL CHARGES BORNE BY ME,\nADDRESS: Zmaja od Bosne 7,\nBeneficiary Name: International Burch University, Address: Francuske revolucije bb"
+  },
+  {
+    "question": "Can I get counseling with a psychologist?",
+    "ground_truth": "Yes, you can get one to three sessions with the University’s clinical psychologist and they are available to all IBU students on an ongoing basis."
+  },
+  {
+    "question": "Who is the internship coordinator for IT and what is his contact information?",
+    "ground_truth": "Internship coordinators for IT is Aldin Kovačević. Contact info: Aldin  Kovačević, Email: aldin.kovacevic@ibu.edu.ba, Office: 4th floor, No. 413"
+  },
+  {
+    "question": "What are all the university clubs?",
+    "ground_truth": "SPEAKUP CLUB, BUSINESS DEVELOPMENT CLUB, DIPLOMACY CLUB, BURCH ECONOMICA, GBE STUDENT COLLECTIVE, ARCH TEAM, CIVIL DESIGNERS, ACM, HIGH VOLTAGE CLUB, DEN CLUB, INTERNATIONAL STUDENTS CLUB, ILLUSTRATION CLUB, SAP, IBU ADVENTURES, SPORT CLUB"
+  },
+  {
+    "question": "What is demo day?",
+    "ground_truth": "Demo day is an event that brings together all Burch incubator startups and a representative of a company of friends and partners of the university in one place. All teams from all the programs that reach MVP stage automatically qualify to pitch at Burch Demo Day in front of the representatives of companies, international organizations, state institutions and try to get support for their startups."
+  },
+  {
+    "question": "What is erasmus?",
+    "ground_truth": "Erasmus+ is the EU's programme to support education, training, youth and sport in Europe. Its budget of €26 billion will provide opportunities for over 4 million Europeans to study, train, and gain experience abroad."
+  },
+  {
+    "question": "What are the master options for genetics and bioengineering?",
+    "ground_truth": "GBE Master and Molecular Diagnostics Master."
+  },
+  {
+    "question": "Who is the head of the IT department?",
+    "ground_truth": "Assoc. Prof. Dr. Dino Kečo."
+  }
+]

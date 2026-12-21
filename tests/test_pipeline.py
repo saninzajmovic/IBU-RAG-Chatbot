@@ -1,0 +1,73 @@
+from ibu_rag.app import format_response
+from ibu_rag.config import Settings
+from ibu_rag.generation import FALLBACK_ANSWER, build_messages, split_reasoning
+from ibu_rag.pipeline import RAGPipeline
+from ibu_rag.retrieval import Retriever
+
+
+class FakeCollection:
+    def __init__(self, docs):
+        self.docs = docs
+
+    def query(self, query_texts, n_results, include):
+        docs = self.docs[:n_results]
+        metas = [{"source_url": f"https://ibu/{i}", "chunk_id": i} for i in range(len(docs))]
+        return {"documents": [docs], "metadatas": [metas]}
+
+
+class FakeReranker:
+    """Scores a passage by how many question words it contains."""
+
+    def predict(self, pairs):
+        return [sum(w in doc.lower() for w in q.lower().split()) for q, doc in pairs]
+
+
+class FakeGenerator:
+    def __init__(self, reply):
+        self.reply = reply
+        self.messages = None
+
+    def generate(self, messages):
+        self.messages = messages
+        return self.reply
+
+
+def make_retriever(docs):
+    return Retriever(Settings(), collection=FakeCollection(docs), reranker=FakeReranker())
+
+
+def test_retriever_reranks_and_truncates():
+    docs = ["nothing here", "student clubs list", "clubs", "student affairs clubs list hours"]
+    top = make_retriever(docs).retrieve("student clubs list", initial_k=4, top_n=2)
+    assert [c.text for c in top] == ["student clubs list", "student affairs clubs list hours"]
+    assert top[0].rerank_score >= top[1].rerank_score
+
+
+def test_pipeline_answers_and_strips_reasoning():
+    generator = FakeGenerator("<thinking>The context lists clubs.</thinking>\nACM and SAP.")
+    pipeline = RAGPipeline(retriever=make_retriever(["clubs: ACM, SAP"]), generator=generator)
+
+    response = pipeline.ask("Which clubs exist?")
+
+    assert response.answer == "ACM and SAP."
+    assert response.reasoning == "The context lists clubs."
+    assert response.sources == ["https://ibu/0"]
+    assert "clubs: ACM, SAP" in generator.messages[1]["content"]
+
+
+def test_pipeline_falls_back_without_context():
+    pipeline = RAGPipeline(retriever=make_retriever([]), generator=FakeGenerator("unused"))
+    assert pipeline.ask("Anything?").answer == FALLBACK_ANSWER
+
+
+def test_build_messages_and_split_reasoning():
+    messages = build_messages("Q?", "CTX")
+    assert messages[0]["role"] == "system" and FALLBACK_ANSWER in messages[0]["content"]
+    assert "CTX" in messages[1]["content"] and "Q?" in messages[1]["content"]
+    assert split_reasoning("No tags at all") == ("", "No tags at all")
+
+
+def test_format_response_lists_sources():
+    pipeline = RAGPipeline(retriever=make_retriever(["clubs: ACM"]), generator=FakeGenerator("ACM."))
+    text = format_response(pipeline.ask("clubs"))
+    assert text.startswith("ACM.") and "https://ibu/0" in text and "<details>" in text

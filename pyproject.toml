@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ibu-rag"
+version = "1.0.0"
+description = "Two-stage retrieval-augmented chatbot for the International Burch University website"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Sanin Zajmović" }]
+requires-python = ">=3.10"
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "chromadb>=1.0",
+    "groq>=0.30",
+    "html2text>=2024.2",
+    "langchain-experimental>=0.3",
+    "langchain-huggingface>=0.1",
+    "python-dotenv>=1.0",
+    "sentence-transformers>=3.0",
+]
+
+[project.optional-dependencies]
+scrape = ["playwright>=1.45"]
+eval = ["ragas>=0.3,<0.5", "datasets>=2.19", "openai>=1.40", "pandas>=2.0"]
+ui = ["gradio>=5.0"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+all = ["ibu-rag[scrape,eval,ui,dev]"]
+
+[project.scripts]
+ibu-rag = "ibu_rag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
