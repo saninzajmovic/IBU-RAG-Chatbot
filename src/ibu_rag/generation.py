@@ -55,7 +55,7 @@ class Generator:
         if client is None:
             from groq import Groq
 
-            client = Groq(api_key=self.settings.require_api_key())
+            client = Groq(api_key=self.settings.require_api_key(), max_retries=3)
         self.client = client
 
     def generate(self, messages: list[dict]) -> str:

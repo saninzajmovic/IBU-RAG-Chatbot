@@ -62,8 +62,8 @@ flowchart LR
 Requires Python 3.10+ and a free [Groq API key](https://console.groq.com/keys).
 
 ```bash
-git clone https://github.com/<your-username>/ibu-rag-chatbot.git
-cd ibu-rag-chatbot
+git clone https://github.com/saninzajmovic/IBU-RAG-Chatbot.git
+cd IBU-RAG-Chatbot
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[ui,eval]"
 
@@ -122,8 +122,17 @@ Sentence-BERT embeddings.
 ibu-rag evaluate              # writes evaluation/results/ragas_results_<timestamp>.csv
 ```
 
-The run is sequential and pauses between questions, because Groq's free tier
-limits tokens per minute and per day.
+A full run makes about 13 generator requests and 90 judge requests. Groq's free
+tier allows each model 100 requests per day and 8k tokens per minute, so the
+requests are paced (about 30 minutes per run) and you can do one full run per day.
+If a few scores still fail, fill in only those later:
+
+```bash
+ibu-rag evaluate --resume evaluation/results/ragas_results_<timestamp>.csv
+```
+
+On a paid Groq tier, set `judge_min_interval_seconds` and
+`seconds_between_questions` in `config.py` to 0.
 
 The results reported in the thesis are in
 [`evaluation/results/paper_results.csv`](evaluation/results/paper_results.csv):

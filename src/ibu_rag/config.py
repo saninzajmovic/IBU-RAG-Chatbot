@@ -58,10 +58,14 @@ class Settings:
         default_factory=lambda: os.getenv("IBU_RAG_JUDGE_MODEL", "openai/gpt-oss-120b")
     )
     judge_max_tokens: int = 4096
+    # A judge call uses ~2-3k tokens, so 20s apart stays under 8k tokens/minute.
+    # Set to 0 on a paid Groq tier.
+    judge_min_interval_seconds: float = 20.0
     groq_base_url: str = "https://api.groq.com/openai/v1"
     test_questions_path: Path = PROJECT_ROOT / "evaluation" / "test_questions.json"
     results_dir: Path = PROJECT_ROOT / "evaluation" / "results"
-    seconds_between_questions: float = 4.0  # stays under Groq free-tier token limits
+    # Each answer uses ~2-3k tokens; 20s apart keeps the generator under the 8k tokens/minute free tier.
+    seconds_between_questions: float = 20.0
 
     def require_api_key(self) -> str:
         if not self.groq_api_key:

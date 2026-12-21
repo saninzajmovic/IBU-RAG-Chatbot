@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from pathlib import Path
 
 from .config import Settings
 
@@ -50,7 +51,7 @@ def cmd_ask(args, settings: Settings) -> None:
 def cmd_evaluate(args, settings: Settings) -> None:
     from .evaluation import run_evaluation
 
-    run_evaluation(settings)
+    run_evaluation(settings, resume=args.resume)
 
 
 def cmd_app(args, settings: Settings) -> None:
@@ -76,7 +77,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--show-reasoning", action="store_true", help="print the model's <thinking> block")
     p.set_defaults(func=cmd_ask)
 
-    sub.add_parser("evaluate", help="run the RAGAS evaluation").set_defaults(func=cmd_evaluate)
+    p = sub.add_parser("evaluate", help="run the RAGAS evaluation")
+    p.add_argument("--resume", type=Path, metavar="CSV",
+                   help="only fill in missing scores of an earlier results file")
+    p.set_defaults(func=cmd_evaluate)
 
     p = sub.add_parser("app", help="start the Gradio chat UI")
     p.add_argument("--share", action="store_true", help="create a public Gradio link")

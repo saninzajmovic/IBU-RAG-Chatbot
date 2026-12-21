@@ -95,3 +95,54 @@ def test_fill_missing_scores_only_rescores_failed_cells():
     assert sorted(calls) == [(["q0"], "context_precision"), (["q2"], "faithfulness")]
     assert not df[METRIC_COLUMNS].isna().any().any()
     assert df.loc[0, "context_precision"] == 1.0 and df.loc[1, "faithfulness"] == 0.5
+
+
+def test_fill_missing_scores_stops_when_nothing_improves():
+    import math
+
+    import pandas as pd
+
+    from ibu_rag.evaluation import METRIC_COLUMNS, fill_missing_scores
+
+    df = pd.DataFrame([{m: 0.5 for m in METRIC_COLUMNS}])
+    df.loc[0, "faithfulness"] = math.nan
+    calls = []
+
+    def always_fails(batch, name):
+        calls.append(name)
+        return [math.nan] * len(batch)
+
+    fill_missing_scores(df, [{"user_input": "q"}], always_fails, rounds=5, wait_seconds=0)
+    assert calls == ["faithfulness"]  # one attempt, then it gives up
+
+
+def test_samples_from_results_parses_saved_contexts():
+    import pandas as pd
+
+    from ibu_rag.evaluation import samples_from_results
+
+    df = pd.DataFrame([{"user_input": "q", "response": "a", "retrieved_contexts": "['c1', 'c2']",
+                        "reference": "r", "faithfulness": 1.0}])
+    assert samples_from_results(df) == [
+        {"user_input": "q", "response": "a", "retrieved_contexts": ["c1", "c2"], "reference": "r"}
+    ]
+
+
+def test_throttled_http_client_spaces_requests():
+    import asyncio
+    import time
+
+    import httpx
+
+    from ibu_rag.evaluation import throttled_http_client
+
+    async def main():
+        client = throttled_http_client(0.2)
+        client._transport = httpx.MockTransport(lambda request: httpx.Response(200))
+        start = time.monotonic()
+        for _ in range(3):
+            await client.get("http://test")
+        await client.aclose()
+        return time.monotonic() - start
+
+    assert asyncio.run(main()) >= 0.4
