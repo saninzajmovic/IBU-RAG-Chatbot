@@ -183,7 +183,7 @@ Run the tests with `pip install -e ".[dev]" && pytest`.
 
 This project builds on earlier work that I did with a colleague:
 *Design and Implementation of a Retrieval-Augmented Chatbot for the
-International Burch University Website*, L. Matic and S. Zajmović, 25th
+International Burch University Website*, L. Matić and S. Zajmović, 25th
 International Symposium INFOTEH-JAHORINA, 2026
 ([PDF](https://infoteh.etf.ues.rs.ba/zbornik/2026/radovi/306.pdf)).
 
