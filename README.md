@@ -10,11 +10,12 @@ This repository holds the code for my undergraduate project, *Design and
 Evaluation of a Scalable Retrieval-Augmented University Chatbot Using a Vector
 Database* (International Burch University, 2026).
 
-| Faithfulness | Context Recall | Context Precision | Answer Relevancy |
-|:---:|:---:|:---:|:---:|
-| **0.915** | **0.808** | **0.769** | **0.717** |
+| | Faithfulness | Context Recall | Context Precision | Answer Relevancy |
+|---|:---:|:---:|:---:|:---:|
+| This repository | **0.913** | **0.808** | **0.885** | **0.718** |
+| Thesis version | 0.915 | 0.808 | 0.769 | 0.717 |
 
-<sub>RAGAS scores on 13 hand-written questions, judged by `openai/gpt-oss-120b`. See [Evaluation](#evaluation).</sub>
+<sub>RAGAS scores on 13 hand-written questions, judged by `openai/gpt-oss-120b`. See [Evaluation](#evaluation) for what these numbers do and don't measure.</sub>
 
 ## How it works
 
@@ -134,36 +135,58 @@ ibu-rag evaluate --resume evaluation/results/ragas_results_<timestamp>.csv
 On a paid Groq tier, set `judge_min_interval_seconds` and
 `seconds_between_questions` in `config.py` to 0.
 
-The results reported in the thesis are in
-[`evaluation/results/paper_results.csv`](evaluation/results/paper_results.csv):
+Results are saved per question in [`evaluation/results/`](evaluation/results/):
 
-| Metric | Score | What it measures |
-|---|:---:|---|
-| Faithfulness | 0.9150 | Whether the answer's claims are supported by the retrieved context |
-| Context Recall | 0.8077 | Whether the retrieved context contains the reference answer |
-| Context Precision | 0.7692 | Whether the relevant passages are ranked at the top |
-| Answer Relevancy | 0.7165 | Whether the answer addresses the question that was asked |
+| Metric | This repository | Thesis | What it measures |
+|---|:---:|:---:|---|
+| Faithfulness | 0.9130 | 0.9150 | Share of the answer's claims that the judge finds supported by the retrieved passages |
+| Context Recall | 0.8077 | 0.8077 | Share of the reference answer that the retrieved passages contain |
+| Context Precision | 0.8846 | 0.7692 | Whether the relevant passages are ranked above the irrelevant ones |
+| Answer Relevancy | 0.7183 | 0.7165 | How closely questions generated back from the answer match the original question |
 
-The thesis results were produced with an earlier version of the chunker. That
-version kept empty `[](/)` link artifacts from the HTML conversion and had a
-list-detection regex that also matched `|` and `.` characters. Both are fixed
-here, so a fresh run of `ibu-rag evaluate` can give slightly different numbers.
+The thesis numbers ([`paper_results.csv`](evaluation/results/paper_results.csv))
+came from an earlier version of the chunker. That version kept empty `[](/)` link
+artifacts from the HTML conversion and had a list-detection regex that also
+matched `|` and `.` characters. With both fixed, context precision rose from
+0.77 to 0.88. The biggest single change is the location question, which went
+from 0 to full marks, because the FAQ entry with the campus address is now
+ranked first.
 
-**What the failures show.** 8 of the 13 answers scored a perfect 1.0 on
-faithfulness, and none fell below 0.6. The two weakest retrieval cases are the
-most informative:
+### Reading the scores
 
-- *"Who is the internship coordinator for IT?"* The right page was never
-  retrieved, and the model answered with the fallback sentence instead of
-  inventing a name.
-- *"What is the location of the university?"* Dense retrieval preferred Erasmus
-  pages that mention a partner university in Salzburg over the short contact
-  page, and the model repeated that city. The answer was faithful to the wrong
-  context, which is why Faithfulness alone isn't enough. The campus address also
-  lives in the site footer, which the scraper removes as boilerplate.
+None of the four metrics checks whether the answer is *correct* against the
+reference answer. Faithfulness and Answer Relevancy never look at the reference
+at all, and every score comes from a single LLM-judge call, so individual
+questions are noisy. Take *"Can I get counseling with a psychologist?"*:
+
+> Yes. International Burch University offers a counselling support program that
+> provides one to three sessions with the university's clinical psychologist,
+> Ajla Avdibegović. The service is available to all IBU students on an ongoing
+> basis. [...] contact Ajla Avdibegović at ajla.avdibegovic@ibu.edu.ba.
+
+Every claim in this answer appears on the retrieved page, yet it scored 0.50
+for faithfulness and 0.42 for answer relevancy. Answer Relevancy asks the judge
+to guess the question from the answer and compares the two with MiniLM
+embeddings, so useful extras such as a name and an email pull the guessed
+question ("Who is the university psychologist and how do I contact her?") away
+from the original. Groq returns only one generation per request, where RAGAS
+asks for three, so nothing averages that guess out. The fallback answer for a
+question the system can't answer always scores 0.
+
+The averages are useful for comparing two versions of the pipeline on the same
+questions. They are not an absolute measure of answer quality.
+
+### Where retrieval still fails
+
+- *"Who is the internship coordinator for IT?"* The page with the coordinator
+  is never retrieved. The model answers with the fallback sentence instead of
+  inventing a name, so faithfulness stays at 1.0.
+- *"What is demo day?"* The judge found none of the reference answer's details
+  (the incubator startups, the MVP stage) in the top 3 passages, so context
+  recall is 0.
 
 Both point to the same next step: hybrid retrieval that adds BM25 keyword search
-to the dense vectors, so exact names and addresses are matched.
+to the dense vectors, so exact names and terms are matched.
 
 ## Project structure
 
